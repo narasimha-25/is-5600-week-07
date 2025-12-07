@@ -3,7 +3,7 @@ import React, { useReducer, useContext } from 'react'
 // Initialize the context
 const CartContext = React.createContext()
 
-// Definte the default state
+// Define the default state
 const initialState = {
   itemsById: {},
   allItems: [],
@@ -17,9 +17,9 @@ const UPDATE_ITEM_QUANTITY = 'UPDATE_ITEM_QUANTITY'
 // Define the reducer
 const cartReducer = (state, action) => {
   const { payload } = action;
+
   switch (action.type) {
-    case ADD_ITEM:
-      console.log({state, action})
+    case ADD_ITEM: {
       const newState = {
         ...state,
         itemsById: {
@@ -32,26 +32,47 @@ const cartReducer = (state, action) => {
           },
         },
         // Use `Set` to remove all duplicates
-        allItems: Array.from(new Set([...state.allItems, action.payload._id])),
+        allItems: Array.from(new Set([...state.allItems, payload._id])),
       };
-      return newState
-    case REMOVE_ITEM:
+      return newState;
+    }
+
+    case REMOVE_ITEM: {
       const updatedState = {
         ...state,
         itemsById: Object.entries(state.itemsById)
-          .filter(([key, value]) => key !== action.payload._id)
+          .filter(([key]) => key !== payload._id)
           .reduce((obj, [key, value]) => {
-            obj[key] = value
-            return obj
+            obj[key] = value;
+            return obj;
           }, {}),
         allItems: state.allItems.filter(
-          (itemId) => itemId !== action.payload._id
+          (itemId) => itemId !== payload._id
         ),
       }
-      return updatedState
-    
+      return updatedState;
+    }
+
+    case UPDATE_ITEM_QUANTITY: {
+      const { id, quantity } = payload;
+
+      // if item doesn't exist, do nothing
+      if (!state.itemsById[id]) return state;
+
+      return {
+        ...state,
+        itemsById: {
+          ...state.itemsById,
+          [id]: {
+            ...state.itemsById[id],
+            quantity: quantity,
+          },
+        },
+      };
+    }
+
     default:
-      return state
+      return state;
   }
 }
 
@@ -69,14 +90,21 @@ const CartProvider = ({ children }) => {
     dispatch({ type: ADD_ITEM, payload: product })
   }
 
-  // todo Update the quantity of an item in the cart
+  // Update the quantity of an item in the cart
   const updateItemQuantity = (productId, quantity) => {
-    // todo
+    dispatch({
+      type: UPDATE_ITEM_QUANTITY,
+      payload: { id: productId, quantity }
+    })
   }
 
-  // todo Get the total price of all items in the cart
+  // Get the total price of all items in the cart
   const getCartTotal = () => {
-    // todo
+    return state.allItems.reduce((total, itemId) => {
+      const item = state.itemsById[itemId];
+      if (!item) return total;
+      return total + (item.price * item.quantity);
+    }, 0);
   }
 
   const getCartItems = () => {

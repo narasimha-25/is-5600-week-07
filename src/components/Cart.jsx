@@ -1,12 +1,32 @@
-import React, { useContext } from 'react';
+import React from 'react';
 import PurchaseForm from './PurchaseForm';
+import { useCart } from '../state/CartProvider';
 
 const Cart = () => {
-  // TODO - get cart items from context
-  const cartItems = [];
-  const removeFromCart = () => {};
-  const updateItemQuantity = () => {};
-  const getCartTotal = () => {};
+  // get cart data + actions from context
+  const { cartItems, removeFromCart, updateItemQuantity, getCartTotal } = useCart();
+
+  const handleDecrease = (item) => {
+    if (item.quantity > 1) {
+      // set the new quantity (not a delta)
+      updateItemQuantity(item._id, item.quantity - 1);
+    }
+  };
+
+  const handleIncrease = (item) => {
+    updateItemQuantity(item._id, item.quantity + 1);
+  };
+
+  if (!cartItems || cartItems.length === 0) {
+    return (
+      <div className="center mw7 mv4">
+        <div className="bg-white pa3 mb3">
+          <h2 className="f2 mb2">Cart</h2>
+          <p>Your cart is empty.</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="center mw7 mv4">
@@ -28,14 +48,14 @@ const Cart = () => {
                 <td className="tr pv2">
                   <a
                     className="pointer ba b--black-10 pv1 ph2 mr2"
-                    onClick={() => updateItemQuantity(item._id, -1)}
+                    onClick={() => handleDecrease(item)}
                   >
                     -
                   </a>
                   {item.quantity}
                   <a
                     className="pointer ba b--black-10 pv1 ph2 ml2"
-                    onClick={() => updateItemQuantity(item._id, 1)}
+                    onClick={() => handleIncrease(item)}
                   >
                     +
                   </a>
